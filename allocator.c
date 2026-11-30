@@ -2,36 +2,36 @@
 #include <stdlib.h>
 #include <string.h>
 
-// defines the structure to represent a single block of memory
+// JCB-defines the structure to represent a single block of memory
 typedef struct Block {
-	// stores the starting address of the memory block
+	// JCB-stores the starting address of the memory block
 	int start;
 	
-	// stores the size of memory block
+	// JCB-stores the size of memory block
 	int size;
 
-	// stores the name of the process assigned to this block
+	// JCB-stores the name of the process assigned to this block
 	char process[20];
 
-	// 1 means the block is free, 0 means it is allocated 
+	// JCB-1 means the block is free, 0 means it is allocated 
 	int is_free;
 
-	// points to the next block in the linked list 
+	// JCB-points to the next block in the linked list 
 	struct Block *next;
 } Block;
 
 int main(int argc, char *argv[]) {
-	// checks whether the user provided exactly one argument
+	// JCB-checks whether the user provided exactly one argument
 	// argc should equal 2 because the program name is also counted
 	if (argc != 2) {
 		printf("Usage: ./allocator <memory_size>\n");
 		return 1;
 	}
 
-	// converts the memory size argument from a string to an integer 
+	// JCB-converts the memory size argument from a string to an integer 
 	int memory_size= atoi(argv[1]);
 
-	// checks whether the requested memory size is greater than 0
+	// JCB-checks whether the requested memory size is greater than 0
 	// memory cannot be initialized with 0 or a neg. size
 	if (memory_size <= 0) {
 		printf("Error: Memory size must be greater than zero.\n");
@@ -39,113 +39,114 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
+	// JCB-displays message that the memory block has been successfully initialized 
 	printf("Memory initialized with %d bytes. \n", memory_size);
 
-	// dynamically allocates enough memory to store on Block structure 
+	// JCB-dynamically allocates enough memory to store on Block structure 
 	// malloc returns a pointer to the newly allocated structer
 	// this structure represents the initial region of simulated memory 
 	Block *head = malloc(sizeof(Block));
 
-	// checks whether malloc successfully allocated memory for the structure 
+	// JCB-checks whether malloc successfully allocated memory for the structure 
 	// malloc returns NULL if the allocation fails 
 	if (head == NULL) {
-		// displays message if structure could not be created 
+		// JCB-displays message if structure could not be created 
 		printf("Error: Failed to initialize memory block.\n");
 		return 1;
 	}
 
-	// set starting address of first memory block to 0
+	// JCB-set starting address of first memory block to 0
 	head->start = 0;
 	
-	// set the size of the block = to total simulated memory
+	// JCB-set the size of the block = to total simulated memory
 	// initially, the entire memory region is available
 	head->size = memory_size;
 
-	// stores an empty string because no one process owns the block yet 
+	// JCB-stores an empty string because no one process owns the block yet 
 	strcpy(head->process, "");
 
-	// marks the entire memory block as free; a value 1 indicates block is available
+	// JCB-marks the entire memory block as free; a value 1 indicates block is available
 	// for allocation
 	head->is_free = 1;
 	
-	// sets the next pointer to NULL because there is no additional blocks 
+	// JCB-sets the next pointer to NULL because there is no additional blocks 
 	// the linked list currently contains only one memory region 
 	head->next = NULL;
 
-	// confirms that the initial free memory block was created 
+	// JCB-confirms that the initial free memory block was created 
 	printf("Initial free memory block created successfully.\n");
 
-	// array to store commands entered by the user 
+	// JCB-array to store commands entered by the user 
 	char command[100];
 
 	while (1) {
-		// display the command prompt
+		// JCB-display the command prompt
 		printf("allocator>");
 
-		// reads the line of user input
+		// JCB-reads the line of user input
 		if (fgets(command, sizeof(command), stdin) == NULL) {
 			break;
 		}
 
-		// removes the newline character added when the user presses Enter 
+		// JCB-removes the newline character added when the user presses Enter 
 		// find the position of the newline character in the string 
 		command[strcspn(command, "\n")] = '\0';
 		
-		// compares the entered command with the exit command
+		// JCB-compares the entered command with the exit command
 		// returns 0 when both strings are identical
 		if (strcmp(command, "X") == 0) {
-			// display message that program is exiting
+			// JCB-display message that program is exiting
 			printf("Exiting memory allocator.\n");
 
 			break;
 		}
 
-		// checks whether the user entered the STAT command
+		// JCB-checks whether the user entered the STAT command
 		else if (strcmp(command, "STAT") == 0) {
-			// create a temporary pointer that starts at the first memory block
+			// JCB-create a temporary pointer that starts at the first memory block
 			// this pointer allows us to traverse the linked list 
 			// using current prevents changing the og pointer 
 			Block *current = head;
 
-			// continues looping as long as their is a memory block to examine
+			// JCB-continues looping as long as their is a memory block to examine
 			while (current != NULL) {
-				// calculate the final address of the current memory block
+				// JCB-calculate the final address of the current memory block
 				// subtracting one is necessary because addresses start at 0
 				int end = current->start + current->size - 1;
 
-				// checks whether the current memory block is free 
+				// JCB-checks whether the current memory block is free 
 				// a value of 1 means no process currently occupies this region
 				if (current->is_free == 1) {
-					// display the starting and ending addresses of unused memory
+					// JCB-display the starting and ending addresses of unused memory
 					printf("Addresses [%d:%d] Unused\n",
 						current->start, end);
 				}
 
-				// executes when the memory block is allocated to a process
+				// JCB-executes when the memory block is allocated to a process
 				else {
-					// displays the address range and the name of the process
+					// JCB-displays the address range and the name of the process
 					// the process name is stored in the current block ctructure
 					printf("Addresses [%d:%d] Process %s\n", 
 						current->start, end, current->process);
 				}
 
-				// moves the temporary pointer to the next memory block
+				// JCB-moves the temporary pointer to the next memory block
 				// this allows the loop to examine every region in address order
 				current = current->next;
 			}
 		}
 
 		else if (strncmp(command, "RQ ", 3) == 0) {
-			// stores the name of the process requesting memory
+			// JCB-stores the name of the process requesting memory
 			char process[20];
-			//stores the number of bytes requested by the process
+			//JCB-stores the number of bytes requested by the process
 			int requested_size;
-			// stores the selected memory allocation strategy
+			// JCB-stores the selected memory allocation strategy
 			char strategy;
-			// stores any unexpected additional output
+			// JCB-stores any unexpected additional output
 			char extra;
 
-			// extracts the process name, requested size, and strategy
+			// JCB-extracts the process name, requested size, and strategy
 			// command + 3 skips the RQ portion of the command
 			// %19s limits the process name to 19 characters
 			// %d reads the requested memory size as an integer
@@ -154,65 +155,65 @@ int main(int argc, char *argv[]) {
 						process, &requested_size,
 						&strategy, &extra);
 
-			// rejects the command if it does not contain exactly 
+			// JCB-rejects the command if it does not contain exactly 
 			// three valid arguments 
 			if (result != 3) {
 				printf("Error: Usage RQ <process> <size> <F/B/W>\n");
 				continue;
 			}
 
-			// ensure that the requested memory size is positive 
+			// JCB-ensure that the requested memory size is positive 
 			if (requested_size <= 0) {
 				printf("Error: Invalid memory size.\n");
 				continue;
 			}
 
-			// checks whether the allocation strategy is valid 
+			// JCB-checks whether the allocation strategy is valid 
 			if (strategy != 'F' && strategy != 'B' && strategy != 'W') {
 				printf("Error: Invalid allocation strategy.\n");
 				continue;
 			}
 
-			// temporarily rejects worst fit
+			// JCB-temporarily rejects worst fit
 					// if (strategy == 'W') {
 					// 	printf("Allocation strategy not implemented yet.\n");
 					// 	continue;
 					// }
 
-			// creates a temporary pointer to traverse the linked list 
+			// JCB-creates a temporary pointer to traverse the linked list 
 			// this prevents the original head pointer from being changed 
 			Block *current = head;
 			
-			// stores the memory block selected for allocation
+			// JCB-stores the memory block selected for allocation
 			// NULL indicates that not suitable block has been found
 			Block *selected = NULL;
 
-			// searches the linked list for an existing process
+			// JCB-searches the linked list for an existing process
 			// with the same name as the requesting process 
 			while (current != NULL) {
-				// checks whether the current block is allocated
+				// JCB-checks whether the current block is allocated
 				// and belongs to the requesting process
 				if (current->is_free == 0 && 
 					strcmp(current->process, process) == 0) {
 					break;
 				}
 			
-				// advances to next memory block 
+				// JCB-advances to next memory block 
 				current = current->next;
 			}
 
-			// rejects he duplicate process names so that each process
+			// JCB-rejects he duplicate process names so that each process
 			// can be uniquely identified when releasing memory 
 			if (current != NULL) {
 				printf("Error: Process already exists.\n");
 				continue;
 			}
 
-			// resets the temporary pointer to the beginning 
+			// JCB-resets the temporary pointer to the beginning 
 			// of the linked list before searching for free memory 
 			current = head; 
 
-			//Best-fit allocation algorithm
+			//AT-Best-fit allocation algorithm
 			if (strategy == 'B') {
 				while (current != NULL) 
 				{
@@ -227,124 +228,124 @@ int main(int argc, char *argv[]) {
 						}
 					}
 
-					//Moves to the next memory block
+					//AT-Moves to the next memory block
 					current = current->next;
 				}
 			}
 
-			//Worst-fit alloaction algorithm 
+			//AT-Worst-fit alloaction algorithm 
 			if (strategy == 'W') 
 			{
 				while (current != NULL)
 				{
-					//Checks if block is open and large enough
+					//AT-Checks if block is open and large enough
 					if (current->is_free == 1  && current->size >= requested_size)
 					{
 						if (selected == NULL || current->size > selected->size) 
 								selected = current;
 						
 					}
-					//Moves to the next memory block
+					//AT-Moves to the next memory block
 					current = current->next;
 				}
 			}
 
 
 			
-			// first-fit allocation algorithm
+			// JCB-first-fit allocation algorithm
 			// searches memory blocks in increasing address order 
 			while (current != NULL) {
-				// checks whether the current block is free 
+				// JCB-checks whether the current block is free 
 				// and large enough to satisfy the memory request 
 				if (current->is_free == 1 && 
 					current->size >= requested_size) {
-					// selects the first suitable memory block 
+					// JCB-selects the first suitable memory block 
 					selected = current;
 
-					// immediately stops searching because the first fit 
+					// JCB-immediately stops searching because the first fit 
 					// does not examine blocks after finding a match 
 					break;
 				}
 
-				// advances to the next block if the current 
+				// JCB-advances to the next block if the current 
 				// block is occupied or too small
 				current = current->next;
 			}
 			
-			// rejects the request if no suitable contiguous 
+			// JCB-rejects the request if no suitable contiguous 
 			// region of memory was found 
 			if (selected == NULL) {
 				printf("Error: Insufficient contiguous memory.\n");
 				continue;
 			}
 
-			// checks whether the selected block is larger 
+			// JCB-checks whether the selected block is larger 
 			// than the amount of memory requested 
 			if (selected->size > requested_size) {
-				// creates a new linked-list node to represent 
+				// JCB-creates a new linked-list node to represent 
 				// the remaining unused portion of the selected block 
 				Block *remaining = malloc(sizeof(Block));
 			
-				// checks whether the new node was successfully created
+				// JCB-checks whether the new node was successfully created
 				if (remaining == NULL) {
 					printf("Error: Failed to create a memory block.\n");
 					continue;
 				}
 
-				// calculates the starting address of the remaining block
+				// JCB-calculates the starting address of the remaining block
 				// by adding the requested size to the selected block's
 				// original starting address 
 				remaining->start = selected->start + requested_size;
 
-				// calculates how much unused memory remains 
+				// JCB-calculates how much unused memory remains 
 				// after satisfying the process's request 
 				remaining->size = selected->size - requested_size;
 
-				// marks the remaining memory block as available 
+				// JCB-marks the remaining memory block as available 
 				remaining->is_free = 1; 
 
-				// assigns an empty process name because the remaining block is not allocated
+				// JCB-assigns an empty process name because the remaining block is not allocated
 				strcpy(remaining->process, "");
 			
-				// connects the remaining block to the block 
+				// JCB-connects the remaining block to the block 
 				// that originally followed the selected block 
 				remaining->next = selected->next;
 
-				// inserts the remaining block immediately after 
+				// JCB-inserts the remaining block immediately after 
 				// the selected block in the linked list 
 				selected->next = remaining; 
 
-				// reduces the selected block's size to exactly
+				// JCB-reduces the selected block's size to exactly
 				// the number of bytes requested by the process 
 				selected->size = requested_size;
 			}
 
-			// marks the selected memory block as allocated 
+			// JCB-marks the selected memory block as allocated 
 			selected->is_free = 0;
 
-			// assigns the requesting process to the selected block
+			// JCB-assigns the requesting process to the selected block
 			strcpy(selected->process, process);
 
-			// confirms the memory request was successful
+			// JCB-confirms the memory request was successful
 			printf("Memory allocated successfully to %s.\n", process);
 		} 
 		
-		//Release memory command 
+		//AT-Release memory command 
 		else if (strncmp(command, "RL ", 3) ==0 )
 		{
 			char process[20];
 
-			//Reads the process name from the command
+			//AT-Reads the process name from the command
 			if (sscanf(command + 3, "%19s", process) != 1)
 			{
 				printf("Error: Usage RL <process>\n");
 				continue;
 			}
 
-			//Starts at the first memory block
+			//AT-Starts at the first memory block
 			Block *current = head;
 
-			//Searched for process
+			//AT-Searched for process
 			while (current != NULL)
 			{
 				if (current->is_free == 0 && strcmp(current->process, process) ==0)
@@ -353,23 +354,23 @@ int main(int argc, char *argv[]) {
 				current = current->next;
 			}
 
-			//CHecks if the process was found
+			//AT-Checks if the process was found
 			if (current == NULL)
 			{
 				printf("Error: Process not found.\n");
 				continue;
 			}
 
-			//Marks the memory block as free
+			//AT-Marks the memory block as free
 			current->is_free = 1;
 
-			//Remove prcoess name
+			//AT-Remove prcoess name
 			current->process[0] = '\0';
 			
-			//STart first memeory block
+			//AT-Start first memeory block
 			current = head;
 
-			//Merges free memory blocks
+			//AT-Merges free memory blocks
 			while (current != NULL && current->next != NULL)
 			{
 				if (current->is_free == 1 && current->next->is_free == 1)
@@ -386,12 +387,12 @@ int main(int argc, char *argv[]) {
 
 			}
 
-			//Checks memory was released
+			//AT-Checks memory was released
 			printf("Memory released suucessfully from %s. \n", process);
 
 		}
 
-		//Memory compaction command
+		//AT-Memory compaction command
 		else if (strcmp(command, "C") == 0)
 		{
 			Block *current = head;
@@ -403,7 +404,7 @@ int main(int argc, char *argv[]) {
 
 			while (current != NULL)
 			{
-				//CHecks if the memory block is allocated
+				//AT-Checks if the memory block is allocated
 				if (current->is_free == 0)
 				{
 					current->start = address;
@@ -428,7 +429,7 @@ int main(int argc, char *argv[]) {
 				}
 			}
 
-			//CReates large unsued memory block
+			//AT-Creates large unsued memory block
 			if (free_size > 0)
 			{
 				Block *remaining = malloc(sizeof(Block));
@@ -456,23 +457,23 @@ int main(int argc, char *argv[]) {
 			printf("Memory compaacted successfully.\n");
 		}
 
-		// handles commands that have not been implemented yet
+		// JCB-handles commands that have not been implemented yet
 		else {
-			// informs the user that the entered command is not currently supportes
+			// JCB-informs the user that the entered command is not currently supportes
 			printf("Command not recognized or not implemented yet.\n");	
 		}
 	}
 
-	// continues until every node in the linked list has been released 
+	// JCB-continues until every node in the linked list has been released 
 	while (head != NULL) {
-		// saves the address of the next block before freeing 
+		// JCB-saves the address of the next block before freeing 
 		// the current block so the remaining list is not lost 
 		Block *temp = head->next;
 	
-		// releases the memory occupied by the current structure 
+		// JCB-releases the memory occupied by the current structure 
 		free(head);
 		
-		// moves the head pointer to the next memory block 
+		// JCB-moves the head pointer to the next memory block 
 		head = temp;
 	}
 
