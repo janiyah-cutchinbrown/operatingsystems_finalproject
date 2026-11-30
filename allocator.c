@@ -173,11 +173,11 @@ int main(int argc, char *argv[]) {
 				continue;
 			}
 
-			// temporarily rejects the best fit and worst fit 
-			if (strategy != 'F') {
-				printf("Allocation strategy not implemented yet.\n");
-				continue;
-			}
+			// temporarily rejects worst fit
+					// if (strategy == 'W') {
+					// 	printf("Allocation strategy not implemented yet.\n");
+					// 	continue;
+					// }
 
 			// creates a temporary pointer to traverse the linked list 
 			// this prevents the original head pointer from being changed 
@@ -211,6 +211,45 @@ int main(int argc, char *argv[]) {
 			// resets the temporary pointer to the beginning 
 			// of the linked list before searching for free memory 
 			current = head; 
+
+			//Best-fit allocation algorithm
+			if (strategy == 'B') {
+				while (current != NULL) 
+				{
+
+					if (current->is_free == 1 &&
+						current->size >= requested_size) 
+						{
+						if (selected == NULL ||
+							current->size < selected->size) 
+						{
+							selected = current;
+						}
+					}
+
+					//Moves to the next memory block
+					current = current->next;
+				}
+			}
+
+			//Worst-fit alloaction algorithm 
+			if (strategy == 'W') 
+			{
+				while (current != NULL)
+				{
+					//Checks if block is open and large enough
+					if (current->is_free == 1  && current->size >= requested_size)
+					{
+						if (selected == NULL || current->size > selected->size) 
+								selected = current;
+						
+					}
+					//Moves to the next memory block
+					current = current->next;
+				}
+			}
+
+
 			
 			// first-fit allocation algorithm
 			// searches memory blocks in increasing address order 
@@ -289,6 +328,133 @@ int main(int argc, char *argv[]) {
 			// confirms the memory request was successful
 			printf("Memory allocated successfully to %s.\n", process);
 		} 
+		
+		//Release memory command 
+		else if (strncmp(command, "RL ", 3) ==0 )
+		{
+			char process[20];
+
+			//Reads the process name from the command
+			if (sscanf(command + 3, "%19s", process) != 1)
+			{
+				printf("Error: Usage RL <process>\n");
+				continue;
+			}
+
+			//Starts at the first memory block
+			Block *current = head;
+
+			//Searched for process
+			while (current != NULL)
+			{
+				if (current->is_free == 0 && strcmp(current->process, process) ==0)
+					break;
+
+				current = current->next;
+			}
+
+			//CHecks if the process was found
+			if (current == NULL)
+			{
+				printf("Error: Process not found.\n");
+				continue;
+			}
+
+			//Marks the memory block as free
+			current->is_free = 1;
+
+			//Remove prcoess name
+			current->process[0] = '\0';
+			
+			//STart first memeory block
+			current = head;
+
+			//Merges free memory blocks
+			while (current != NULL && current->next != NULL)
+			{
+				if (current->is_free == 1 && current->next->is_free == 1)
+				{
+					Block *temp = current->next;
+
+					current->size = current->size + temp->size;
+
+					current->next = temp->next;
+					free(temp);
+				}
+				else
+					current = current->next;
+
+			}
+
+			//Checks memory was released
+			printf("Memory released suucessfully from %s. \n", process);
+
+		}
+
+		//Memory compaction command
+		else if (strcmp(command, "C") == 0)
+		{
+			Block *current = head;
+			Block *previous = NULL;
+
+			int address = 0;
+
+			int free_size = 0; 
+
+			while (current != NULL)
+			{
+				//CHecks if the memory block is allocated
+				if (current->is_free == 0)
+				{
+					current->start = address;
+					address = address + current->size;
+
+					previous = current;
+					current = current->next;
+				}
+				else
+				{
+					free_size = free_size + current->size;
+
+					Block *temp =current;
+					current = current->next;
+
+					if (previous ==NULL)
+						head = current;
+					else
+						previous->next = current;
+
+					free(temp);
+				}
+			}
+
+			//CReates large unsued memory block
+			if (free_size > 0)
+			{
+				Block *remaining = malloc(sizeof(Block));
+
+				if (remaining == NULL)
+				{
+					printf("Error: Failed to create memory block.\n");
+					return 1;
+				}
+
+				remaining->start = address;
+				remaining->size = free_size;
+				remaining->is_free = 1;
+				remaining->process[0] = '\0';
+				remaining->next = NULL;
+
+				if (previous == NULL)
+					head = remaining;
+
+				else
+					previous->next = remaining;
+
+			}
+
+			printf("Memory compaacted successfully.\n");
+		}
 
 		// handles commands that have not been implemented yet
 		else {
